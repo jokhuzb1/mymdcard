@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyMDCard - Interactive Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Chosen Palette: "Calm Harmony" - A palette grounded in warm neutrals (bg-stone-100, bg-white) with a professional green accent (emerald-600) for primary actions and highlights, and subtle grays for text and borders. -->
+    <!-- Application Structure Plan: A dashboard-style, single-page application is chosen to provide a holistic and non-linear overview of the MyMDCard ecosystem. The layout is divided into thematic sections: 'User Dashboard View', 'Emergency QR View', and 'Corporate & Referral System'. This structure allows a stakeholder to intuitively switch between different user perspectives (the registered user, the first responder, and the corporate admin) to understand the platform's value proposition from multiple angles. Navigation is handled by prominent tabs at the top, which dynamically show/hide the relevant sections, providing a seamless and interactive exploration experience that is more engaging than a static document. -->
+    <!-- Visualization & Content Choices: 
+        - User Dashboard: Goal is to inform the user about their profile status. A Donut Chart (Chart.js) is used to visualize profile completeness, which is more engaging than a simple percentage. Interactive toggles are used to switch between viewing the 'Part A' and 'Part B' data, directly demonstrating the two-tiered access system.
+        - Emergency QR View: Goal is to simulate the first responder experience. A static representation of the QR card is shown. Clicking a "Simulate Scan" button reveals the 'Part A' data, mimicking the real-world use case clearly and effectively.
+        - Corporate System: Goal is to explain the B2B functionality. This section uses a combination of descriptive text and interactive elements like a button to 'Generate Link', providing a tangible feel for the admin's capabilities.
+        - Justification: These choices prioritize interactivity and contextual understanding over static text. They directly translate the core concepts of the source document into functional UI mockups.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 300px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 300px;
+        max-height: 300px;
+      }
+      .nav-link {
+        transition: all 0.3s ease;
+      }
+      .nav-link.active {
+        border-bottom-color: #059669; /* emerald-600 */
+        color: #059669;
+        font-weight: 600;
+      }
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body class="bg-stone-100 text-stone-800">
+    <div class="container mx-auto p-4 md:p-8">
+      <!-- Header -->
+      <header class="bg-white rounded-xl shadow-md p-6 mb-8">
+        <h1 class="text-3xl md:text-4xl font-bold text-emerald-700">
+          MyMDCard Interactive Platform
+        </h1>
+        <p class="mt-2 text-stone-600">
+          An interactive overview of the technical requirements, features, and
+          user flows. Use the tabs below to explore different aspects of the
+          platform.
+        </p>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <nav class="bg-white rounded-xl shadow-md mb-8">
+        <div
+          id="nav-container"
+          class="flex justify-center border-b border-stone-200"
+        >
+          <button
+            data-target="dashboard"
+            class="nav-link p-4 border-b-4 border-transparent text-stone-500 hover:text-emerald-600"
+          >
+            User Dashboard View
+          </button>
+          <button
+            data-target="emergency"
+            class="nav-link p-4 border-b-4 border-transparent text-stone-500 hover:text-emerald-600"
+          >
+            Emergency QR View
+          </button>
+          <button
+            data-target="corporate"
+            class="nav-link p-4 border-b-4 border-transparent text-stone-500 hover:text-emerald-600"
+          >
+            Corporate & Referral System
+          </button>
+        </div>
+      </nav>
+
+      <!-- Main Content Area -->
+      <main id="main-content">
+        <!-- Section 1: User Dashboard View -->
+        <section id="dashboard" class="section">
+          <div class="bg-white rounded-xl shadow-md p-6 md:p-8">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-700">
+              User Dashboard
+            </h2>
+            <p class="mb-6 text-stone-600">
+              This section simulates the experience of a registered user
+              managing their MyMDCard profile. The dashboard provides a central
+              hub for users to view their information, monitor profile
+              completeness, and understand the distinction between their public
+              (Part A) and private (Part B) data. Interacting with the elements
+              below demonstrates how a user would control their own health
+              information.
+            </p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <!-- Profile Completeness -->
+              <div class="lg:col-span-1 bg-stone-50 rounded-lg p-6">
+                <h3 class="font-semibold text-lg mb-4">Profile Completeness</h3>
+                <div class="chart-container">
+                  <canvas id="profileCompletenessChart"></canvas>
+                </div>
+                <p class="text-center mt-4 text-sm text-stone-500">
+                  A complete profile ensures first responders have all necessary
+                  information.
+                </p>
+              </div>
+
+              <!-- Medical Data Management -->
+              <div class="lg:col-span-2 bg-stone-50 rounded-lg p-6">
+                <h3 class="font-semibold text-lg mb-4">
+                  Medical Data Management
+                </h3>
+                <p class="text-stone-600 mb-4">
+                  Users can easily manage and review the information that will
+                  be available on their card. Use the buttons to toggle between
+                  the publicly accessible 'Part A' data and the secure 'Part B'
+                  data, which requires special consent to view.
+                </p>
+
+                <div
+                  class="flex justify-center mb-4 rounded-lg bg-stone-200 p-1"
+                >
+                  <button
+                    id="view-part-a"
+                    class="data-toggle-btn flex-1 p-2 rounded-md bg-emerald-600 text-white font-semibold"
+                  >
+                    View Part A (Public)
+                  </button>
+                  <button
+                    id="view-part-b"
+                    class="data-toggle-btn flex-1 p-2 rounded-md"
+                  >
+                    View Part B (Secure)
+                  </button>
+                </div>
+
+                <!-- Part A Content -->
+                <div id="part-a-content" class="data-content space-y-3">
+                  <div class="p-4 bg-white rounded-md border">
+                    <p><strong>Name:</strong> Samantha Jennings, MBA, Ph.D.</p>
+                    <p><strong>Blood Type:</strong> O-</p>
+                    <p>
+                      <strong>Primary Conditions:</strong> Type 1 Diabetes,
+                      Penicillin Allergy
+                    </p>
+                    <p>
+                      <strong>Medications:</strong> Insulin (Novolog),
+                      Epinephrine (EpiPen)
+                    </p>
+                    <p>
+                      <strong>Emergency Contact:</strong> Robert Jennings
+                      (Spouse) - (555) 123-4567
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Part B Content -->
+                <div id="part-b-content" class="data-content hidden">
+                  <div class="p-4 bg-white rounded-md border text-center">
+                    <span class="text-3xl">🔒</span>
+                    <h4 class="font-bold mt-2">Secure Information</h4>
+                    <p class="text-stone-600">
+                      This contains the full 40-question medical history. Access
+                      is restricted and requires approval from an emergency
+                      contact via OTP.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Emergency QR View -->
+        <section id="emergency" class="section">
+          <div class="bg-white rounded-xl shadow-md p-6 md:p-8">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-700">
+              Emergency QR View Simulation
+            </h2>
+            <p class="mb-6 text-stone-600">
+              This section demonstrates the core functionality of MyMDCard in an
+              emergency. It simulates what a first responder or bystander would
+              see and do. The process is designed to be incredibly fast and
+              simple, providing immediate access to life-saving information
+              without requiring any login or special permissions.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              <!-- The Card -->
+              <div class="flex flex-col items-center">
+                <div
+                  class="w-full max-w-sm bg-white border border-gray-200 rounded-lg shadow-md text-center p-6"
+                >
+                  <p class="font-bold text-xl text-emerald-600">MyMDCard.com</p>
+                  <p class="text-sm text-gray-500 mb-4">
+                    Secure, Fast Access To Your Medical Records & Emergency
+                    Services.
+                  </p>
+                  <div class="flex items-center space-x-4 mb-4">
+                    <img
+                      src="https://placehold.co/80x80/E0E7FF/4F46E5?text=User"
+                      alt="User Photo"
+                      class="w-20 h-20 rounded-full border-2 border-emerald-500"
+                    />
+                    <div>
+                      <p class="font-semibold text-left">
+                        Samantha Jennings, MBA, Ph.D.
+                      </p>
+                      <p class="text-sm text-gray-600 text-left">
+                        Member #: A035179101
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    class="w-full h-32 bg-gray-100 flex items-center justify-center rounded-md"
+                  >
+                    <p class="font-mono text-gray-400">[Simulated QR Code]</p>
+                  </div>
+                  <button
+                    id="simulate-scan-btn"
+                    class="mt-4 w-full bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors"
+                  >
+                    Simulate Scan
+                  </button>
+                </div>
+              </div>
+
+              <!-- Scanned Info -->
+              <div id="scan-result" class="bg-stone-50 rounded-lg p-6 hidden">
+                <h3 class="font-semibold text-lg mb-4">
+                  Scan Result: Public Emergency Data (Part A)
+                </h3>
+                <div
+                  class="space-y-3 p-4 bg-white rounded-md border border-red-500"
+                >
+                  <p><strong>Name:</strong> Samantha Jennings, MBA, Ph.D.</p>
+                  <p><strong>Blood Type:</strong> O-</p>
+                  <p class="text-red-600 font-bold">
+                    <strong>Allergies:</strong> Penicillin
+                  </p>
+                  <p><strong>Primary Conditions:</strong> Type 1 Diabetes</p>
+                  <p>
+                    <strong>Medications:</strong> Insulin (Novolog), Epinephrine
+                    (EpiPen)
+                  </p>
+                  <p>
+                    <strong>Emergency Contact:</strong> Robert Jennings (Spouse)
+                    - (555) 123-4567
+                  </p>
+                </div>
+                <p class="text-sm text-stone-500 mt-4">
+                  This information is immediately available to help with
+                  treatment. No login required.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Corporate & Referral System -->
+        <section id="corporate" class="section">
+          <div class="bg-white rounded-xl shadow-md p-6 md:p-8">
+            <h2 class="text-2xl font-bold mb-4 text-emerald-700">
+              Corporate & Referral System
+            </h2>
+            <p class="mb-6 text-stone-600">
+              This section outlines the platform's B2B and growth-oriented
+              features. Corporate administrators, such as HR managers, are given
+              a simple interface to manage employee enrollment. This system
+              streamlines the onboarding process for organizations and provides
+              a key channel for user acquisition through both corporate and
+              individual referrals.
+            </p>
+
+            <div class="bg-stone-50 rounded-lg p-6">
+              <h3 class="font-semibold text-lg mb-4">
+                Corporate Admin Dashboard (Mockup)
+              </h3>
+              <p class="text-stone-600 mb-4">
+                An administrator can generate a unique, trackable registration
+                link to distribute to employees. This ensures that all sign-ups
+                are correctly attributed to the company account.
+              </p>
+              <div class="flex flex-col items-start space-y-4">
+                <button
+                  id="generate-link-btn"
+                  class="bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-emerald-700 transition-colors"
+                >
+                  Generate Employee Sign-up Link
+                </button>
+                <div
+                  id="link-output"
+                  class="w-full p-4 bg-white border rounded-md hidden"
+                >
+                  <p class="text-stone-800">
+                    Your unique link has been generated:
+                  </p>
+                  <p
+                    id="generated-link"
+                    class="font-mono text-sm bg-stone-100 p-2 rounded mt-2 break-all"
+                  ></p>
+                  <p class="text-xs text-stone-500 mt-2">
+                    This link will automatically associate new users with your
+                    corporate account.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const navContainer = document.getElementById("nav-container");
+        const mainContent = document.getElementById("main-content");
+        const sections = mainContent.querySelectorAll(".section");
+        const navLinks = navContainer.querySelectorAll(".nav-link");
+
+        function showSection(targetId) {
+          sections.forEach((section) => {
+            section.classList.remove("active");
+            if (section.id === targetId) {
+              section.classList.add("active");
+            }
+          });
+          navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.dataset.target === targetId) {
+              link.classList.add("active");
+            }
+          });
+        }
+
+        navContainer.addEventListener("click", (e) => {
+          if (e.target.matches(".nav-link")) {
+            const targetId = e.target.dataset.target;
+            showSection(targetId);
+          }
+        });
+
+        showSection("dashboard");
+
+        const dataToggleButtons = document.querySelectorAll(".data-toggle-btn");
+        const dataContents = document.querySelectorAll(".data-content");
+
+        dataToggleButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            dataToggleButtons.forEach((btn) =>
+              btn.classList.remove(
+                "bg-emerald-600",
+                "text-white",
+                "font-semibold"
+              )
+            );
+            button.classList.add(
+              "bg-emerald-600",
+              "text-white",
+              "font-semibold"
+            );
+
+            const targetContentId =
+              button.id === "view-part-a" ? "part-a-content" : "part-b-content";
+
+            dataContents.forEach((content) => {
+              content.classList.add("hidden");
+              if (content.id === targetContentId) {
+                content.classList.remove("hidden");
+              }
+            });
+          });
+        });
+
+        const simulateScanBtn = document.getElementById("simulate-scan-btn");
+        const scanResult = document.getElementById("scan-result");
+
+        simulateScanBtn.addEventListener("click", () => {
+          scanResult.classList.remove("hidden");
+        });
+
+        const generateLinkBtn = document.getElementById("generate-link-btn");
+        const linkOutput = document.getElementById("link-output");
+        const generatedLink = document.getElementById("generated-link");
+
+        generateLinkBtn.addEventListener("click", () => {
+          const uniqueId = "corp" + Math.random().toString(36).substr(2, 9);
+          generatedLink.textContent = `https://mymdcard.com/register?ref=${uniqueId}`;
+          linkOutput.classList.remove("hidden");
+        });
+
+        const ctx = document
+          .getElementById("profileCompletenessChart")
+          .getContext("2d");
+        new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: ["Profile Complete", "Profile Incomplete"],
+            datasets: [
+              {
+                data: [85, 15],
+                backgroundColor: ["#059669", "#e5e7eb"],
+                borderColor: ["#ffffff", "#ffffff"],
+                borderWidth: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "70%",
+            plugins: {
+              legend: {
+                display: false,
+              },
+              tooltip: {
+                enabled: false,
+              },
+            },
+          },
+        });
+      });
+    </script>
+  </body>
+</html>
